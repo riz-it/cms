@@ -1,0 +1,35 @@
+# development:
+#   stage: deploy
+#   environment:
+#     name: development
+#   tags:
+#     - application
+#   script:
+#     - echo $CI_REGISTRY_PASSWORD | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+#     - export CONTAINER_NAME=4dl-dev
+#     - 'sed -i "s|image: .*|image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA|" docker-compose.yaml'
+#     - 'sed -i "s|4dl:|4dl-dev:|g" docker-compose.yaml'
+#     - docker compose pull
+#     - docker compose -p 4dl-dev up -d
+#     - docker system prune --volumes -af
+#   only:
+#     - develop
+#     - main
+
+production:
+  stage: deploy
+  environment:
+    name: production
+  tags:
+    - own-runner
+  script:
+    - echo $CI_REGISTRY_PASSWORD | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - export CONTAINER_NAME=inkify
+    - export APP_PORT=8001
+    - 'sed -i "s|image: .*|image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA|" docker-compose.yaml'
+    - 'sed -i "s|4dl:|inkify:|g" docker-compose.yaml'
+    - docker compose pull
+    - docker compose -p inkify up -d
+    - docker system prune --volumes -af
+  only:
+    - main
